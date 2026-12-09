@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Evolução 5S · Centro de Distribuição</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#3DCD58; --green-d:#009530; --green-ink:#0b2a12;
+  --bg:#f4f5f6; --card:#ffffff; --text:#1b1b1b; --muted:#68716b;
+  --line:#e3e5e7; --bad:#d9534f; --amb:#e8a33d;
+  --gbg:#dff5e3; --abg:#fdf0d9; --rbg:#fbe0df;
+  --shadow:0 1px 2px rgba(16,24,20,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1411; --card:#171d19; --text:#f2f4f3; --muted:#9aa39e;
+    --line:#2a332d; --green-d:#3DCD58;
+    --gbg:#173a20; --abg:#43330f; --rbg:#4a1d1c;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px;overflow-x:hidden}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Nunito Sans","Segoe UI",Arial,sans-serif; line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  overflow-x:hidden;max-width:100vw;
+}
+img,svg{max-width:100%}
+button, select, summary, input:not([type="checkbox"],[type="radio"]){min-height:2.5rem}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+
+/* ---------- Cabeçalho ---------- */
+header{background:var(--card);border-bottom:1px solid var(--line);border-top:4px solid var(--green)}
+.top{display:flex;align-items:center;gap:14px;padding:18px 0;flex-wrap:wrap}
+.mark{width:46px;height:46px;border-radius:8px;background:var(--green);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;flex:none;letter-spacing:.5px}
+.top .tt{flex:1;min-width:200px}
+h1{font-size:clamp(19px,4.5vw,27px);margin:0;font-weight:900;line-height:1.15}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.btn-update{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green);border:1px solid var(--green);color:var(--green-ink);
+  font:inherit;font-size:14px;font-weight:800;padding:9px 18px;border-radius:999px;cursor:pointer;min-height:44px;
+}
+.btn-update:hover{background:var(--green-d);border-color:var(--green-d);color:#fff}
+.btn-update svg{flex:none}
+
+main{padding:20px 0 44px}
+h2{font-size:16px;margin:0 0 4px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:var(--shadow)}
+.sec{margin-top:16px}
+
+/* ---------- KPIs ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.k-l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:800}
+.k-v{font-size:34px;font-weight:900;margin-top:5px;line-height:1.05}
+.k-v small{font-size:16px;color:var(--muted);font-weight:700}
+.k-name{font-size:19px;font-weight:800;line-height:1.25;margin-top:6px}
+.k-s{font-size:13px;color:var(--muted);margin-top:3px}
+.up{color:var(--green-d);font-weight:800}
+.down{color:var(--bad);font-weight:800}
+
+/* ---------- Controles ---------- */
+select,.chip{
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  font:inherit;font-size:13.5px;padding:8px 14px;border-radius:999px;cursor:pointer;max-width:100%;
+}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--green-ink);font-weight:800}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--green-ink);font-weight:800}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.bar-t{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;align-items:center}
+
+/* ---------- Gráfico ---------- */
+.chart{width:100%;height:auto;display:block;margin-top:6px}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;background:var(--green);vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend i.m{background:none;border-top:2px dashed var(--muted);height:0}
+.legend i.sq{width:11px;height:11px;border-radius:3px}
+
+/* ---------- Tabela ---------- */
+.scroll{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:800px;font-size:13.5px;background:var(--card)}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--card)}
+th:first-child,td:first-child{
+  text-align:left;position:sticky;left:0;background:var(--card);
+  min-width:190px;max-width:240px;padding-left:12px;font-weight:700;z-index:1;white-space:normal;
+}
+tbody tr:last-child td{border-bottom:0}
+td.g{background:var(--gbg);font-weight:800}
+td.a{background:var(--abg);font-weight:800}
+td.r{background:var(--rbg);font-weight:800}
+td.n{color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+tr.media td{background:var(--card);font-weight:800;border-top:2px solid var(--line)}
+
+/* ---------- Ranking ---------- */
+.row{display:grid;grid-template-columns:minmax(130px,250px) 1fr 74px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.row:first-of-type{border-top:0}
+.row .rn{font-weight:600}
+.bar{height:12px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--green)}
+.bar b.a{background:var(--amb)}
+.bar b.r{background:var(--bad)}
+.val{text-align:right;font-weight:900;font-size:15px}
+.val small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.row .rn{overflow-wrap:break-word;word-break:normal}
+
+/* ---------- Tabela no celular: seletor de mês + lista por área ---------- */
+.mob{display:none}
+.mob-media{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.mob-media b{font-size:18px;font-weight:900}
+.m-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 2px;border-top:1px solid var(--line)}
+.m-row:first-child{border-top:0}
+.m-name{font-weight:600;font-size:14px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.m-score{flex:none;min-width:56px;text-align:center;font-weight:900;font-size:16px;padding:7px 8px;border-radius:8px}
+.m-score.g{background:var(--gbg)}
+.m-score.a{background:var(--abg)}
+.m-score.r{background:var(--rbg)}
+.m-score.n{background:var(--line);color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
+.mob label{font-size:13px;font-weight:700;color:var(--muted);display:block}
+.mob select{width:100%;margin-top:6px;font-size:15px;padding:10px 14px}
+
+/* ---------- Responsivo: celular ---------- */
+@media(max-width:680px){
+  .wrap{padding:0 12px}
+  main{padding:14px 0 36px}
+  .card{padding:16px 14px}
+  /* Cabeçalho empilhado, botão em largura total */
+  .top{flex-direction:column;align-items:stretch;gap:10px;padding:14px 0}
+  .top .tt{min-width:0;flex:none}
+  .top .mark{width:42px;height:42px}
+  h1{font-size:21px}
+  .btn-update{width:100%;justify-content:center;padding:12px 16px;font-size:15px}
+  #btnRelere{flex:1 1 100%;justify-content:center;text-align:center}
+  .sheet-actions .chip{flex:1 1 46%;text-align:center;justify-content:center}
+  /* KPIs empilhados, um por linha */
+  .kpis{grid-template-columns:1fr;gap:10px}
+  .k-v{font-size:32px}
+  /* Controles em largura total */
+  .bar-t{gap:8px}
+  .bar-t select{width:100%;font-size:15px;padding:10px 14px}
+  #flt .chip{flex:1 1 46%;text-align:center;padding:9px 8px;font-size:13px}
+  /* Gráfico: altura maior via viewBox trocado no JS, letras maiores */
+  .chart text{font-size:13px}
+  .legend{gap:10px 16px;font-size:13px}
+  /* Tabela completa some no celular; entra a lista por mês */
+  .scroll{display:none}
+  .mob{display:block;margin-top:12px}
+  /* Ranking: nome inteiro em cima, barra embaixo */
+  .row{grid-template-columns:1fr auto;grid-template-areas:"name val" "bar bar";gap:6px 12px;padding:12px 0;font-size:14px;align-items:start}
+  .row .rn{grid-area:name;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .row .bar{grid-area:bar;height:12px;width:100%}
+  .row .val{grid-area:val;font-size:17px}
+  .row .val small{font-size:11.5px}
+  .steps{font-size:13px;padding-left:18px}
+  textarea{font-size:12.5px}
+}
+@media(min-width:681px){
+  .mob{display:none !important}
+}
+
+/* ---------- Alternar visualização Celular / Desktop ---------- */
+.view-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0 0}
+.view-bar .vb-l{font-size:13px;font-weight:800;color:var(--muted)}
+.view-switch{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}
+.view-switch button{
+  display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:14.5px;font-weight:800;padding:9px 22px;border-radius:999px;cursor:pointer;min-height:44px;
+}
+.view-switch button svg{flex:none}
+.view-switch button[aria-pressed="true"]{background:var(--green);color:var(--green-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.view-switch button:focus-visible{outline:2px solid var(--green-d);outline-offset:2px}
+@media(max-width:680px){.view-bar{padding-top:10px}.view-switch{flex:1}.view-switch button{flex:1;justify-content:center;padding:9px 10px}}
+
+/* Forçado: modo Celular (vale em qualquer tela) */
+body.view-mobile .wrap{max-width:390px;padding-left:12px;padding-right:12px}
+body.view-mobile main{padding:14px 0 36px}
+body.view-mobile .card{padding:16px 14px}
+body.view-mobile .top{flex-direction:column;align-items:stretch;gap:10px;padding:14px 0}
+body.view-mobile .top .tt{min-width:0;flex:none}
+body.view-mobile .top .mark{width:42px;height:42px}
+body.view-mobile h1{font-size:21px}
+body.view-mobile .btn-update{width:100%;justify-content:center;padding:12px 16px;font-size:15px}
+body.view-mobile #btnRelere{width:100%}
+body.view-mobile .sheet-actions .chip{flex:1 1 46%;text-align:center;justify-content:center}
+body.view-mobile .kpis{grid-template-columns:1fr;gap:10px}
+body.view-mobile .k-v{font-size:32px}
+body.view-mobile .bar-t select{width:100%;font-size:15px;padding:10px 14px}
+body.view-mobile #flt .chip{flex:1 1 46%;text-align:center;padding:9px 8px;font-size:13px}
+body.view-mobile .chart text{font-size:13px}
+body.view-mobile .scroll{display:none !important}
+body.view-mobile .mob{display:block !important;margin-top:12px}
+body.view-mobile .row{grid-template-columns:1fr auto;grid-template-areas:"name val" "bar bar";gap:6px 12px;padding:12px 0;font-size:14px;align-items:start}
+body.view-mobile .row .rn{grid-area:name;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+body.view-mobile .row .bar{grid-area:bar;height:12px;width:100%}
+body.view-mobile .row .val{grid-area:val;font-size:17px}
+body.view-mobile .row .val small{font-size:11.5px}
+body.view-mobile .view-switch{flex:1}
+body.view-mobile .view-switch button{flex:1;justify-content:center;padding:9px 10px}
+
+/* Forçado: modo Desktop (vale em qualquer tela) */
+body.view-desktop .wrap{max-width:1040px;padding-left:16px;padding-right:16px}
+body.view-desktop main{padding:20px 0 44px}
+body.view-desktop .card{padding:18px}
+body.view-desktop .top{flex-direction:row;align-items:center;gap:14px;padding:18px 0}
+body.view-desktop .top .tt{min-width:200px;flex:1}
+body.view-desktop .top .mark{width:46px;height:46px}
+body.view-desktop h1{font-size:clamp(19px,4.5vw,27px)}
+body.view-desktop .btn-update{width:auto;justify-content:flex-start;padding:9px 18px;font-size:14px}
+body.view-desktop .kpis{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+body.view-desktop .bar-t select{width:auto;font-size:13.5px;padding:8px 14px}
+body.view-desktop #flt .chip{flex:none;padding:8px 14px;font-size:13.5px}
+body.view-desktop .chart text{font-size:11px}
+body.view-desktop .scroll{display:block !important}
+body.view-desktop .mob{display:none !important}
+body.view-desktop .row{grid-template-columns:minmax(130px,250px) 1fr 74px;grid-template-areas:none;gap:12px;padding:8px 0;font-size:13.5px;align-items:center}
+body.view-desktop .row .rn{grid-area:auto;font-weight:600}
+body.view-desktop .row .bar{grid-area:auto}
+body.view-desktop .row .val{grid-area:auto;font-size:15px}
+body.view-desktop .row .val small{font-size:11px}
+
+/* ---------- Atualizar dados / Planilha ---------- */
+#adm{border-color:var(--green)}
+#admMsg{font-size:13.5px;margin-top:8px;min-height:1.2em}
+#admMsg.ok{color:var(--green-d);font-weight:700}
+#admMsg.err{color:var(--bad);font-weight:700}
+.sheet-actions{align-items:center}
+a.chip{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+a.chip:hover{border-color:var(--green-d);color:var(--green-d)}
+.btn-update:disabled{opacity:.65;cursor:wait}
+.fonte-aviso{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--abg);border:1px solid var(--amb);color:var(--text);
+  border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.45;margin-top:16px;
+}
+.fonte-aviso[hidden]{display:none}
+.fonte-aviso b{font-weight:800}
+.fonte-ok{
+  background:var(--gbg);border-color:var(--green);
+}
+.fonte-ok[hidden]{display:none}
+
+.note{font-size:12.5px;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="mark" aria-hidden="true">5S</div>
+    <div class="tt">
+      <h1>Evolução 5S · Centro de Distribuição</h1>
+      <div class="sub" id="upd"></div>
+    </div>
+    <button class="btn-update" id="btnAtu" type="button" aria-expanded="false" aria-controls="adm">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      Atualizar dados
+    </button>
+  </div>
+  <div class="wrap view-bar">
+    <span class="vb-l" id="vbLabel">Visualização:</span>
+    <div class="view-switch" role="group" aria-labelledby="vbLabel">
+      <button type="button" id="btnViewCel" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+        Celular
+      </button>
+      <button type="button" id="btnViewDesk" aria-pressed="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Desktop
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card sec" id="adm" hidden style="margin-top:0">
+    <h2>Atualizar dados</h2>
+    <p class="sub" style="margin-top:6px;font-size:13.5px;color:var(--text)">Este painel lê os dados direto da planilha do Google, aba <b>Auditoria 5S</b> (colunas ÁREA, JAN a DEZ). Para atualizar as notas, edite a planilha — na próxima abertura o painel já mostra os dados novos. Use o botão abaixo para reler a planilha agora, sem fechar a página.</p>
+    <div id="admMsg" role="status" aria-live="polite"></div>
+    <div class="bar-t sheet-actions">
+      <button class="chip on" id="btnRelere" type="button">Ler planilha agora</button>
+      <a class="chip" href="https://docs.google.com/spreadsheets/d/1yVEdCCqYFhy_986H3H3awfz1S7cjzxGcIhQKoJzFp3M/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Abrir planilha no Google ↗</a>
+    </div>
+    <div class="sub">Nota 0 ou célula vazia = auditoria pendente, e não entra na média.</div>
+  </section>
+
+  <div class="fonte-aviso" id="fonteAviso" hidden role="status"></div>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores do CD"></section>
+
+  <section class="card sec">
+    <h2>Evolução da pontuação</h2>
+    <div class="sub">Escolha o CD todo ou uma área</div>
+    <div class="bar-t"><select id="sel" aria-label="Escolher área"></select></div>
+    <svg class="chart" id="chart" viewBox="0 0 640 260" role="img" aria-label="Gráfico de evolução do 5S"></svg>
+    <div class="legend"><span><i></i>Pontuação</span><span><i class="m"></i>Meta (<span id="mt"></span>)</span></div>
+  </section>
+
+  <section class="card sec">
+    <h2>Pontuação mês a mês · Janeiro a Dezembro</h2>
+    <div class="sub">Nota de cada área em cada auditoria. “Pendente” = auditoria ainda não realizada</div>
+    <div class="bar-t" id="flt"></div>
+    <div class="scroll"><table id="tb"></table></div>
+    <div class="mob" id="mobTable">
+      <label for="selMes">Ver notas de
+        <select id="selMes" aria-label="Escolher mês para ver as notas"></select>
+      </label>
+      <div class="mob-media" id="mobMedia"></div>
+      <div id="mobList" style="margin-top:6px"></div>
+    </div>
+    <div class="legend" style="margin-top:12px">
+      <span><i class="sq" style="background:var(--gbg);border:1px solid var(--green)"></i>45 a 50</span>
+      <span><i class="sq" style="background:var(--abg);border:1px solid var(--amb)"></i>40 a 44</span>
+      <span><i class="sq" style="background:var(--rbg);border:1px solid var(--bad)"></i>abaixo de 40</span>
+      <span><i class="sq" style="background:var(--line)"></i>Auditoria pendente</span>
+    </div>
+  </section>
+
+  <section class="card sec">
+    <h2>Ranking das áreas</h2>
+    <div class="sub">Última auditoria de cada área · variação vs. auditoria anterior</div>
+    <div id="rank" style="margin-top:10px"></div>
+  </section>
+
+  <p class="note">Notas de 0 a 50. Auditorias pendentes (nota 0 na planilha) não entram na média.</p>
+</main>
+
+<script type="application/json" id="dados">null</script>
+<script>
+/* ===== DADOS (padrão — substituídos pelos dados salvos, quando houver) ===== */
+var META = 50, EM_PADRAO = "09/12/2026";
+var MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+var AREAS_PADRAO = [
+["01. Corredor A, B e C",[47,48,48,50,50,50,45,40,45,46,0]],
+["02. Corredor D, E e F",[42,44,41,49,50,50,48,48,50,48,0]],
+["03. Corredor G, H e I",[49,41,44,47,48,49,47,49,46,47,49]],
+["04. Corredor J, K e L",[48,46,49,46,49,50,48,49,48,50,50]],
+["05. Corredor M, O e P",[49,48,49,41,43,43,48,48,47,48,48]],
+["06. Corredor Q, R e S",[49,48,48,46,48,49,45,48,49,49,50]],
+["07. Corredor T, U e V",[48,48,50,45,46,46,42,45,45,46,50]],
+["08. Corredor W, X e Y",[43,41,45,48,47,42,42,48,46,44,45]],
+["09. Corredor Z, AA",[40,40,46,48,48,49,46,44,45,42,42]],
+["10. Área Vertas",[49,49,48,48,48,47,49,50,50,42,42]],
+["11. Balança, Esteira, Expedição e Sala Faturamento",[46,46,44,48,47,47,44,42,50,46,0]],
+["12. Grande Volume e Sala de Treinamentos",[46,43,43,48,47,48,38,47,47,46,0]],
+["13. Recebimento e Recusa",[47,45,46,47,48,49,45,46,45,50,48]],
+["14. Exportação",[41,42,43,44,47,46,50,50,50,48,48]],
+["15. Abastecimento RAC",[48,49,47,43,47,49,49,50,48,49,0]],
+["16. Escritório RAC",[48,49,45,42,47,50,50,50,49,47,46]],
+["17. RAC - Média Tensão e Masterpact",[46,47,46,34,36,39,47,50,48,0,0]],
+["18. Kitting e Compact",[47,48,48,47,47,46,49,49,49,46,45]],
+["19. Sala de Baterias e Manutenção",[46,37,39,47,48,48,50,48,48,49,49]],
+["20. Escritório Operacional (Métodos e Processos)",[45,43,42,48,49,47,49,50,49,50,50]],
+["21. Sala Gestão",[45,43,42,48,49,47,49,47,46,35,35]],
+["22. ADM - Mesas, Salas de reunião, Escritórios e Copa",[50,50,27,33,34,34,34,46,47,19,21]],
+["23. Recepção, Bem-estar e Copa",[50,50,50,37,42,49,44,43,47,47,0]],
+["24. Manufatura ITD e Montagem",[46,47,48,47,47,47,47,46,47,50,0]],
+["25. Portaria e Sala de Apoio",[46,47,48,47,47,47,43,38,37,49,0]],
+["26. Ecofit e Canallis",[45,45,49,48,48,47,40,44,42,46,43]],
+["27. Mesa Picking",[48,48,45,46,46,46,48,47,48,0,0]],
+["28. Repair Center e Devolução",[35,36,37,48,30,47,36,50,47,42,42]]
+];
+/* ========================================================================= */
+
+var SALVO = (function(){ try { return JSON.parse(document.getElementById("dados").textContent); } catch(e){ return null; } })();
+var AREAS = (SALVO && SALVO.areas) ? SALVO.areas : AREAS_PADRAO;
+var EM = (SALVO && SALVO.em) ? SALVO.em.split("-").reverse().join("/") : EM_PADRAO;
+
+/* ===== Planilha do Google (fonte principal) ===== */
+var SHEET_URL = "https://docs.google.com/spreadsheets/d/1yVEdCCqYFhy_986H3H3awfz1S7cjzxGcIhQKoJzFp3M/edit?usp=sharing";
+var SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1yVEdCCqYFhy_986H3H3awfz1S7cjzxGcIhQKoJzFp3M/gviz/tq?tqx=out:csv&sheet=Auditoria%205S";
+var fontePlanilha = false; /* true = dados vindos da planilha nesta abertura */
+var ultimaLeitura = "";    /* ex.: "09/12/2026 às 12:40" */
+var tentandoPlanilha = true;
+
+var N = MESES.length;
+var f1 = function(x){ return x.toFixed(1).replace(".", ","); };
+var sg = function(d){ return (d >= 0 ? "+" : "") + f1(d); };
+var mean = function(a){ return a.length ? a.reduce(function(s,x){ return s+x; }, 0) / a.length : null; };
+var cls = function(v){ return v >= 45 ? "g" : v >= 40 ? "a" : "r"; };
+
+var D = [], cd = [], ref = 0, filtro = "todas";
+
+function compute(){
+  D = AREAS.map(function(par){
+    return { nm: par[0], v: MESES.map(function(_, i){ var x = par[1][i]; return (x > 0) ? x : null; }) };
+  });
+  cd = MESES.map(function(_, i){
+    return mean(D.map(function(a){ return a.v[i]; }).filter(function(x){ return x !== null; }));
+  });
+  ref = cd.reduce(function(r, v, i){ return v !== null ? i : r; }, 0);
+}
+
+function renderHeader(){
+  var fonteTxt;
+  if (fontePlanilha) fonteTxt = "Dados da planilha do Google" + (ultimaLeitura ? " · lido em " + ultimaLeitura : "");
+  else if (tentandoPlanilha) fonteTxt = "Carregando dados da planilha do Google…";
+  else fonteTxt = "Mostrando dados salvos de " + EM + " (planilha não carregou)";
+  document.getElementById("upd").textContent = fonteTxt + " · dados até " + MESES[ref] + " · Meta: " + META + " pontos";
+  document.getElementById("mt").textContent = META;
+  var aviso = document.getElementById("fonteAviso");
+  if (aviso){
+    if (fontePlanilha){
+      aviso.hidden = false;
+      aviso.className = "fonte-aviso fonte-ok";
+      aviso.innerHTML = "<span><b>Dados atualizados da planilha.</b> Este painel leu a aba “Auditoria 5S” da planilha do Google" + (ultimaLeitura ? " em " + ultimaLeitura : "") + ". Para mudar uma nota, edite a planilha e abra o painel de novo (ou use “Atualizar dados”).</span>";
+    } else if (tentandoPlanilha){
+      aviso.hidden = false;
+      aviso.className = "fonte-aviso";
+      aviso.innerHTML = "<span><b>Carregando a planilha…</b> Buscando as notas mais recentes no Google. Enquanto isso, você vê os dados salvos.</span>";
+    } else {
+      aviso.hidden = false;
+      aviso.className = "fonte-aviso";
+      aviso.innerHTML = "<span><b>Não foi possível carregar a planilha.</b> Mostrando os <b>dados salvos</b> de " + EM + ". Confira a conexão e toque em “Atualizar dados” para tentar de novo, ou <a href=\"" + SHEET_URL + "\" target=\"_blank\" rel=\"noopener noreferrer\">abra a planilha no Google</a>.</span>";
+    }
+  }
+}
+
+function renderKPIs(){
+  var par = ref > 0 ? D.filter(function(a){ return a.v[ref] !== null && a.v[ref-1] !== null; }) : [];
+  var dl = par.length ? mean(par.map(function(a){ return a.v[ref]; })) - mean(par.map(function(a){ return a.v[ref-1]; })) : null;
+  var aud = D.filter(function(a){ return a.v[ref] !== null; }).length;
+  var naMeta = D.filter(function(a){ return a.v[ref] >= META; }).length;
+  var low = D.filter(function(a){ return a.v[ref] !== null; }).sort(function(a,b){ return a.v[ref]-b.v[ref]; })[0];
+  var kp = [
+    '<div class="card"><div class="k-l">Pontuação média do CD · ' + MESES[ref] + '</div>' +
+      '<div class="k-v">' + (cd[ref] === null ? "–" : f1(cd[ref])) + ' <small>/ ' + META + '</small></div>' +
+      '<div class="k-s">' + (dl === null ? 'primeiro mês com auditorias' : '<span class="' + (dl >= 0 ? "up" : "down") + '">' + sg(dl) + '</span> vs. ' + MESES[ref-1] + ' (mesmas áreas)') + '</div></div>',
+    '<div class="card"><div class="k-l">Áreas auditadas em ' + MESES[ref] + '</div>' +
+      '<div class="k-v">' + aud + ' <small>de ' + D.length + '</small></div>' +
+      '<div class="k-s">' + (D.length - aud) + ' auditorias pendentes no mês</div></div>',
+    '<div class="card"><div class="k-l">Áreas com nota máxima</div>' +
+      '<div class="k-v">' + naMeta + ' <small>de ' + aud + '</small></div>' +
+      '<div class="k-s">meta de ' + META + ' pontos em ' + MESES[ref] + '</div></div>',
+    '<div class="card"><div class="k-l">Mais precisa de atenção</div>' +
+      '<div class="k-name">' + (low ? low.nm.replace(/^\d+\.\s*/, "") : "—") + '</div>' +
+      '<div class="k-s">' + (low ? low.v[ref] + ' pontos em ' + MESES[ref] : 'sem auditorias em ' + MESES[ref]) + '</div></div>'
+  ];
+  document.getElementById("kpis").innerHTML = kp.join("");
+}
+
+/* ---------- Visualização Celular / Desktop ---------- */
+var viewMode = null; /* "mobile" | "desktop" */
+function isMobileView(){
+  if (document.body.classList.contains("view-mobile")) return true;
+  if (document.body.classList.contains("view-desktop")) return false;
+  return window.innerWidth <= 680;
+}
+function setView(mode, redraw){
+  viewMode = mode;
+  document.body.classList.toggle("view-mobile", mode === "mobile");
+  document.body.classList.toggle("view-desktop", mode === "desktop");
+  var bc = document.getElementById("btnViewCel"), bd = document.getElementById("btnViewDesk");
+  if (bc) bc.setAttribute("aria-pressed", mode === "mobile" ? "true" : "false");
+  if (bd) bd.setAttribute("aria-pressed", mode === "desktop" ? "true" : "false");
+  if (redraw !== false){
+    var sel = document.getElementById("sel");
+    drawChart(sel && sel.value !== "" ? +sel.value : -1);
+  }
+}
+
+/* ---------- Gráfico ---------- */
+var YMAX = 50;
+function drawChart(idx){
+  var mob = isMobileView();
+  var W = mob ? 360 : 640, H = mob ? 330 : 260;
+  var GL = mob ? 30 : 36, GR = mob ? 10 : 16, GT = mob ? 24 : 18, GB = mob ? 34 : 30;
+  var chartEl = document.getElementById("chart");
+  chartEl.setAttribute("viewBox", "0 0 " + W + " " + H);
+  var s = idx < 0 ? cd : D[idx].v;
+  var vals = s.filter(function(x){ return x !== null; });
+  if (!vals.length) vals = [0];
+  var YMIN = Math.max(0, Math.floor((Math.min.apply(null, vals.concat([META])) - 3) / 5) * 5);
+  var X = function(k){ return GL + k * (W - GL - GR) / (N - 1); };
+  var Y = function(v){ return GT + (YMAX - v) * (H - GT - GB) / (YMAX - YMIN); };
+  var step = mob ? 10 : 5;
+  var g = "", v;
+  for (v = YMIN; v <= YMAX; v += step){
+    g += '<line x1="' + GL + '" x2="' + (W-GR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/>' +
+         '<text x="' + (GL-6) + '" y="' + (Y(v)+4) + '" text-anchor="end">' + v + '</text>';
+  }
+  if ((YMAX - YMIN) % step !== 0){
+    g += '<line x1="' + GL + '" x2="' + (W-GR) + '" y1="' + Y(YMAX) + '" y2="' + Y(YMAX) + '" stroke="var(--line)"/>' +
+         '<text x="' + (GL-6) + '" y="' + (Y(YMAX)+4) + '" text-anchor="end">' + YMAX + '</text>';
+  }
+  g += '<line x1="' + GL + '" x2="' + (W-GR) + '" y1="' + Y(META) + '" y2="' + Y(META) + '" stroke="var(--muted)" stroke-dasharray="5 4" stroke-width="1.5"/>';
+  var run = [];
+  function flush(){
+    if (run.length > 1) g += '<polyline points="' + run.join(" ") + '" fill="none" stroke="#3DCD58" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    else if (run.length === 1) g += '<circle cx="' + run[0].split(",")[0] + '" cy="' + run[0].split(",")[1] + '" r="4.5" fill="var(--card)" stroke="#3DCD58" stroke-width="2.5"/>';
+    run = [];
+  }
+  s.forEach(function(val, k2){ if (val === null){ flush(); return; } run.push(X(k2) + "," + Y(val)); });
+  flush();
+  s.forEach(function(val, k2){
+    /* No celular: rótulo do mês em todas, mas valor alternado p/ não sobrepor */
+    g += '<text x="' + X(k2) + '" y="' + (H-10) + '" text-anchor="middle">' + MESES[k2] + '</text>';
+    if (val !== null){
+      var dy = mob && k2 % 2 === 1 ? -20 : -10;
+      g += '<circle cx="' + X(k2) + '" cy="' + Y(val) + '" r="' + (mob ? 4 : 4.5) + '" fill="var(--card)" stroke="#3DCD58" stroke-width="2.5"/>' +
+           '<text x="' + X(k2) + '" y="' + (Y(val)+dy) + '" text-anchor="middle" style="fill:var(--text);font-weight:800">' + Math.round(val) + '</text>';
+    }
+  });
+  chartEl.innerHTML = g;
+}
+function renderChartSelector(){
+  var sel = document.getElementById("sel");
+  var atual = sel.value === "" ? "-1" : sel.value;
+  sel.innerHTML = '<option value="-1">CD todo</option>' + D.map(function(a, i){ return '<option value="' + i + '">' + a.nm + '</option>'; }).join("");
+  if (+atual >= D.length) atual = "-1";
+  sel.value = atual;
+  drawChart(+atual);
+}
+
+/* ---------- Tabela ---------- */
+function renderTable(){
+  var lin = D.filter(function(a, i){ return filtro === "todas" || (filtro === "corr" ? i < 9 : i >= 9); });
+  var h = "<thead><tr><th>Área</th>" + MESES.map(function(m){ return "<th>" + m + "</th>"; }).join("") + "</tr></thead><tbody>";
+  h += lin.map(function(a){
+    return "<tr><td>" + a.nm + "</td>" + a.v.map(function(v){
+      return v === null ? '<td class="n">Pendente</td>' : '<td class="' + cls(v) + '">' + v + '</td>';
+    }).join("") + "</tr>";
+  }).join("");
+  h += '<tr class="media"><td>Média do CD</td>' + cd.map(function(v){
+    return v === null ? '<td class="n">–</td>' : "<td>" + f1(v) + "</td>";
+  }).join("") + "</tr></tbody>";
+  document.getElementById("tb").innerHTML = h;
+  renderMobileTable();
+}
+var MESES_FULL = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+var mesSel = null;
+function renderMobileTable(){
+  var selMes = document.getElementById("selMes");
+  var list = document.getElementById("mobList");
+  var media = document.getElementById("mobMedia");
+  if (!selMes || !list || !media) return;
+  if (mesSel === null || mesSel >= MESES.length) mesSel = ref;
+  /* (re)monta as opções preservando a escolha */
+  var cur = selMes.value === "" ? String(mesSel) : selMes.value;
+  selMes.innerHTML = MESES.map(function(m, i){ return '<option value="' + i + '">' + MESES_FULL[i] + " (" + m + ')</option>'; }).join("");
+  selMes.value = cur; mesSel = +cur;
+  var mi = mesSel;
+  media.innerHTML = cd[mi] === null
+    ? '<span>Média do CD em <b>' + MESES_FULL[mi] + '</b></span><b>Pendente</b>'
+    : '<span>Média do CD em <b>' + MESES_FULL[mi] + '</b></span><b>' + f1(cd[mi]) + ' / ' + META + '</b>';
+  var lin = D.filter(function(a, i){ return filtro === "todas" || (filtro === "corr" ? i < 9 : i >= 9); });
+  list.innerHTML = lin.map(function(a){
+    var v = a.v[mi];
+    return '<div class="m-row"><span class="m-name">' + a.nm + '</span>' +
+      (v === null ? '<span class="m-score n">Pendente</span>' : '<span class="m-score ' + cls(v) + '">' + v + '</span>') + '</div>';
+  }).join("") || '<div class="m-row"><span class="m-name">Nenhuma área neste filtro.</span></div>';
+}
+function renderFiltros(){
+  var flt = document.getElementById("flt");
+  flt.innerHTML = "";
+  [["todas","Todas as áreas"],["corr","Só corredores (01 a 09)"],["out","Demais áreas"]].forEach(function(par){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = par[1];
+    b.setAttribute("aria-pressed", par[0] === filtro ? "true" : "false");
+    b.onclick = function(){
+      filtro = par[0];
+      flt.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+      renderTable();
+    };
+    flt.appendChild(b);
+  });
+}
+
+/* ---------- Ranking ---------- */
+function lastIdx(a){ return a.v.reduce(function(r, v, i){ return v !== null ? i : r; }, -1); }
+function renderRanking(){
+  document.getElementById("rank").innerHTML = D.map(function(a){
+    var i = lastIdx(a);
+    return { a: a, i: i, v: a.v[i], p: i > 0 ? a.v[i-1] : null };
+  }).filter(function(r){ return r.i >= 0; }).sort(function(x, y){ return y.v - x.v; }).map(function(r){
+    var dd = r.p === null ? null : r.v - r.p;
+    var c = cls(r.v);
+    return '<div class="row"><span class="rn">' + r.a.nm + '</span>' +
+      '<div class="bar"><b class="' + (c === "g" ? "" : c) + '" style="width:' + (r.v / META * 100) + '%"></b></div>' +
+      '<span class="val">' + r.v + '<small>' + MESES[r.i] + (dd === null ? "" : ' · <span class="' + (dd >= 0 ? "up" : "down") + '">' + sg(dd) + '</span>') + '</small></span></div>';
+  }).join("");
+}
+
+function renderAll(){
+  compute();
+  renderHeader();
+  renderKPIs();
+  renderChartSelector();
+  renderFiltros();
+  renderTable();
+  renderRanking();
+}
+document.getElementById("sel").addEventListener("change", function(){ drawChart(+this.value); });
+var selMesEl = document.getElementById("selMes");
+if (selMesEl) selMesEl.addEventListener("change", function(){ mesSel = +this.value; renderMobileTable(); });
+document.getElementById("btnViewCel").addEventListener("click", function(){ setView("mobile"); });
+document.getElementById("btnViewDesk").addEventListener("click", function(){ setView("desktop"); });
+/* Estado inicial: segue o tamanho real da tela; depois só muda nos botões */
+setView(window.innerWidth <= 680 ? "mobile" : "desktop", false);
+var rszT = null;
+window.addEventListener("resize", function(){
+  /* Em modo automático nenhum: os botões fixam o modo. Só redesenha se a
+     largura cruzar o limite e nenhum modo tiver sido tocado? Mantém o modo
+     escolhido e apenas redesenha o gráfico para a largura atual. */
+  clearTimeout(rszT);
+  rszT = setTimeout(function(){
+    var sel2 = document.getElementById("sel");
+    drawChart(sel2 && sel2.value !== "" ? +sel2.value : -1);
+  }, 180);
+});
+renderAll();
+
+/* ===== Planilha do Google: leitura automática ===== */
+function parseCSV(text){
+  var rows = [], row = [], cur = "", inQ = false;
+  for (var i = 0; i < text.length; i++){
+    var ch = text[i], nx = text[i+1];
+    if (inQ){
+      if (ch === '"' && nx === '"'){ cur += '"'; i++; }
+      else if (ch === '"'){ inQ = false; }
+      else { cur += ch; }
+    } else {
+      if (ch === '"'){ inQ = true; }
+      else if (ch === ","){ row.push(cur); cur = ""; }
+      else if (ch === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+      else if (ch === "\r"){ /* ignora */ }
+      else { cur += ch; }
+    }
+  }
+  if (cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function semAcento(s){
+  return (s || "").toString().trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function areasFromCSV(text){
+  if (!text || !text.trim()) throw new Error("CSV vazio");
+  var rows = parseCSV(text.replace(/^\uFEFF/, ""));
+  var hi = -1, colArea = 0, colJan = 1;
+  for (var r = 0; r < Math.min(rows.length, 6); r++){
+    var nr = rows[r].map(semAcento);
+    var ia = nr.indexOf("AREA"), ij = nr.indexOf("JAN");
+    if (ia >= 0 && ij >= 0){ hi = r; colArea = ia; colJan = ij; break; }
+  }
+  if (hi < 0) throw new Error("Cabeçalho ÁREA/JAN não encontrado");
+  var out = [];
+  for (var r2 = hi + 1; r2 < rows.length; r2++){
+    var row2 = rows[r2];
+    var nome = (row2[colArea] || "").toString().replace(/\s+/g, " ").trim();
+    if (!nome) continue;
+    if (!/^\d+\./.test(nome)) continue;
+    nome = nome.replace(/^(\d+)\.\s*/, "$1. ");
+    var vals = [];
+    for (var k = 0; k < 12; k++){
+      var raw = (row2[colJan + k] == null ? "" : row2[colJan + k]).toString().trim().replace(",", ".");
+      var num = raw === "" ? 0 : Number(raw.replace(/[^\d.\-]/g, ""));
+      if (isNaN(num)) num = 0;
+      if (num < 0) num = 0;
+      if (num > META) num = META;
+      vals.push(num);
+    }
+    out.push([nome, vals]);
+  }
+  if (out.length < 5) throw new Error("Poucas áreas encontradas (" + out.length + ")");
+  return out;
+}
+var carregandoPlanilha = false;
+function fmtAgora(d){
+  var pn = function(n){ return String(n).padStart(2, "0"); };
+  return pn(d.getDate()) + "/" + pn(d.getMonth()+1) + "/" + d.getFullYear() + " às " + pn(d.getHours()) + ":" + pn(d.getMinutes());
+}
+function setAdmMsg(t, tipo){
+  var msg = document.getElementById("admMsg");
+  if (msg){ msg.textContent = t || ""; msg.className = tipo || ""; }
+}
+function atualizarBotoesPlanilha(){
+  var b1 = document.getElementById("btnAtu"), b2 = document.getElementById("btnRelere");
+  if (b2){ b2.disabled = carregandoPlanilha; b2.textContent = carregandoPlanilha ? "Lendo a planilha…" : "Ler planilha agora"; }
+  if (b1){ b1.disabled = carregandoPlanilha; }
+}
+function carregarPlanilha(manual){
+  if (carregandoPlanilha) return;
+  carregandoPlanilha = true;
+  tentandoPlanilha = true;
+  atualizarBotoesPlanilha();
+  if (manual) setAdmMsg("Lendo a planilha do Google…", "");
+  renderHeader();
+  var url = SHEET_CSV_URL + "&_ts=" + Date.now();
+  fetch(url, { cache: "no-store" })
+    .then(function(resp){
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return resp.text();
+    })
+    .then(function(text){
+      var novas = areasFromCSV(text);
+      AREAS = novas;
+      var agora = new Date();
+      ultimaLeitura = fmtAgora(agora);
+      var pn = function(n){ return String(n).padStart(2, "0"); };
+      EM = pn(agora.getDate()) + "/" + pn(agora.getMonth()+1) + "/" + agora.getFullYear();
+      fontePlanilha = true;
+      tentandoPlanilha = false;
+      carregandoPlanilha = false;
+      renderAll();
+      atualizarBotoesPlanilha();
+      setAdmMsg("Pronto! Painel atualizado com " + novas.length + " áreas lidas da planilha (" + ultimaLeitura + ").", "ok");
+    })
+    .catch(function(err){
+      fontePlanilha = false;
+      tentandoPlanilha = false;
+      carregandoPlanilha = false;
+      renderAll();
+      atualizarBotoesPlanilha();
+      setAdmMsg("Não consegui ler a planilha agora. O painel está mostrando os dados salvos. Tente de novo em alguns instantes.", "err");
+    });
+}
+(function(){
+  var btn = document.getElementById("btnAtu"),
+      adm = document.getElementById("adm"),
+      go  = document.getElementById("btnRelere");
+  if (btn && adm){
+    btn.addEventListener("click", function(){
+      var abrir = adm.hidden;
+      adm.hidden = !abrir;
+      btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+      if (abrir) carregarPlanilha(true);
+    });
+  }
+  if (go) go.addEventListener("click", function(){ carregarPlanilha(true); });
+})();
+/* Busca a planilha toda vez que o painel abre */
+carregarPlanilha(false);
+
+</script>
+</body>
+</html>
